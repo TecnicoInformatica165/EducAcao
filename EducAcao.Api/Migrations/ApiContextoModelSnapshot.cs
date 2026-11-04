@@ -22,6 +22,39 @@ namespace EducAcao.Api.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("EducAcao.Core.Entidades.Atividade", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdadeMinima")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProvedorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("VagasTotais")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminId");
+
+                    b.HasIndex("ProvedorId");
+
+                    b.ToTable("Atividades");
+                });
+
             modelBuilder.Entity("EducAcao.Core.Entidades.Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -48,6 +81,25 @@ namespace EducAcao.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Usuarios");
+                });
+
+            modelBuilder.Entity("EducAcao.Core.Entidades.Atividade", b =>
+                {
+                    b.HasOne("EducAcao.Core.Entidades.Usuario", "Admin")
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EducAcao.Core.Entidades.Usuario", "Provedor")
+                        .WithMany()
+                        .HasForeignKey("ProvedorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Admin");
+
+                    b.Navigation("Provedor");
                 });
 #pragma warning restore 612, 618
         }

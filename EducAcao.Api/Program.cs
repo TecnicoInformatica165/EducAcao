@@ -7,6 +7,7 @@ using EducAcao.Api.Servicos.Servicos;
 using EducAcao.Core.Entidades;
 using EducAcao.Core.Exceptions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -64,6 +65,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("ApenasAdmin", policy => policy.RequireRole("Admin"));
 });
 
+builder.Services.AddScoped<AtividadeServico>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -71,6 +74,7 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -128,6 +132,28 @@ app.MapGet("/perfil", (ClaimsPrincipal usuario) =>
         var ehAdmin = usuario.IsInRole("Admin");
 
         return Results.Ok(new { usuarioId, email, ehAdmin });
+    })
+    .RequireAuthorization();
+
+//implementar rota protegida
+app.MapPost("/atividade", async (CadastrarAtividadeDto atividadeDto, AtividadeServico atividadeServico, UsuarioServicos usuarioServicos,
+        ClaimsPrincipal usuario) =>
+    {
+        try
+        {
+            var email = usuario.FindFirst(ClaimTypes.Email)?.Value;
+
+            var usuarioLogado = await usuarioServicos.BuscarPorEmailAsync(email);
+
+            var novaAtividade = new Atividade(atividadeDto.Titulo, atividadeDto.VagasTotais, atividadeDto.IdadeMinima,
+                usuarioLogado, usuarioLogado);
+            
+            await atividadeServico.AdicionaAsync(novaAtividade);
+        }
+        catch (CoreException ex)
+        {
+            Results.BadRequest(new { Mensagem = ex.Message });
+        }
     })
     .RequireAuthorization();
 app.Run();
