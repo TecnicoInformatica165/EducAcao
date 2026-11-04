@@ -18,10 +18,11 @@ builder.Services.AddOpenApi();
 var stringConexao = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddMySql<DbContexto>(stringConexao, ServerVersion.AutoDetect(stringConexao));
 
+
 //Cadastro de Servicos Customizados
 builder.Services.AddScoped<UsuarioServicos>();
 builder.Services.AddScoped<TokenServico>();
-
+builder.Services.AddScoped<AtividadeServico>();
 builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -114,5 +115,48 @@ app.MapGet("/perfil", (ClaimsPrincipal usuario) =>
         });
     })
     .RequireAuthorization();
+
+app.MapPost("/atividade", async (CadastrarAtividadeDto body, AtividadeServico atividadeServico, DbContexto contexto,
+        ClaimsPrincipal usuario) =>
+    {
+        try
+        {
+            var emailUsuario = usuario.FindFirst(ClaimTypes.Email)?.Value 
+                               ?? usuario.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(emailUsuario))
+            {
+                return Results.Unauthorized();
+            }
+
+            var usuarioLogado = await contexto.Usuarios
+                .FirstOrDefaultAsync(u => u.Email == emailUsuario || u.Id.ToString() == emailUsuario);
+
+            if (usuarioLogado == null)
+            {
+                return Results.NotFound(new { Mensagem = "Usuário logado não encontrado no sistema." });
+            }
+            
+            var novaAtividade = new Atividade(
+                body.Titulo, 
+                body.VagasTotais, 
+                body.IdadeMinima, 
+                usuarioLogado, 
+                usuarioLogado
+            );
+
+          
+            await atividadeServico.AdicionaAsync(novaAtividade);
+
+            return Results.Created($"/atividade/{novaAtividade.Id}", novaAtividade);
+        }
+        catch (CoreException ex)
+        {
+            return Results.BadRequest(new { Mensagem = ex.Message });
+        }
+    })
+    .RequireAuthorization();
+
+
 
 app.Run();
