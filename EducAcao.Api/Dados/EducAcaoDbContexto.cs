@@ -59,7 +59,7 @@ public class EducAcaoDbContexto(DbContextOptions<EducAcaoDbContexto> opcoesConte
                 .WithMany(u => u.AtividadesAdmin)
                 .HasForeignKey(a => a.AdminId)
                 .OnDelete(DeleteBehavior.Restrict);
-            
+
             entidade.HasOne(a => a.Provedor)
                 .WithMany(u => u.AtividadesProvedor)
                 .HasForeignKey(a => a.ProvedorId)
