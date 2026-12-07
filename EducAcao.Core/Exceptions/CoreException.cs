@@ -1,5 +1,3 @@
 ﻿namespace EducAcao.Core.Exceptions;
 
-public class CoreException(string mensagem) : Exception(mensagem)
-{
-}
+public class CoreException(string mensagem) : Exception(mensagem);
