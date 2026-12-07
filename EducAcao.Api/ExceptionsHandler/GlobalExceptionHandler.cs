@@ -13,7 +13,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         var (statusCode, message) = exception switch
         {
             CoreException core => (StatusCodes.Status400BadRequest, core.Message),
-            DuplicateEmailException duplicate => (StatusCodes.Status409Conflict, duplicate.Message),
+            ResourceAlreadyExistsException duplicate => (StatusCodes.Status409Conflict, duplicate.Message),
             _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro inesperado.")
         };
 

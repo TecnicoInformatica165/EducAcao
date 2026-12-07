@@ -10,7 +10,7 @@ public class UsuarioServices(EducAcaoDbContext context)
     public async Task AddAsync(Usuario usuario)
     {
         if (context.Usuarios.Any(u => u.Email == usuario.Email))
-            throw new DuplicateEmailException(usuario.Email);
+            throw new ResourceAlreadyExistsException($"O e-mail '{usuario.Email}' já consta cadastrado no sistema.");
         
         await context.Usuarios.AddAsync(usuario);
         await context.SaveChangesAsync();
