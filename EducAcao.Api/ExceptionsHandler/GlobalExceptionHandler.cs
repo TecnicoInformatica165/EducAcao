@@ -1,7 +1,8 @@
+using EducAcao.Api.Exceptions;
 using EducAcao.Core.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 
-namespace EducAcao.Api.ExceptionHandlers;
+namespace EducAcao.Api.ExceptionsHandler;
 
 public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
@@ -12,6 +13,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         var (statusCode, message) = exception switch
         {
             CoreException core => (StatusCodes.Status400BadRequest, core.Message),
+            DuplicateEmailException duplicate => (StatusCodes.Status409Conflict, duplicate.Message),
             _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro inesperado.")
         };
 
