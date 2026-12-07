@@ -23,6 +23,7 @@ public partial class Usuario
         Nome = nome.Trim();
         Email = email.Trim();
         Senha = senha.Trim();
+        Nascimento = nascimento;
         Cargos.Add(cargo);
     }
 
@@ -31,7 +32,7 @@ public partial class Usuario
     public string Email { get; private set; } = string.Empty;
     public string Senha { get; private set; } = string.Empty;
     public DateOnly Nascimento { get; private set; }
-    public ICollection<Cargo> Cargos { get; } = null!;
+    public ICollection<Cargo> Cargos { get; } = [];
     
     // Propriedades de Navegação
     public IReadOnlyCollection<Atividade> AtividadesProvedor { get; private set; }

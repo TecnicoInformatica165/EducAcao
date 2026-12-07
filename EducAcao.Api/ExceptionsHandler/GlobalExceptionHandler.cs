@@ -14,6 +14,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         {
             CoreException core => (StatusCodes.Status400BadRequest, core.Message),
             ResourceAlreadyExistsException duplicate => (StatusCodes.Status409Conflict, duplicate.Message),
+            BadHttpRequestException badRequest => (StatusCodes.Status400BadRequest, "O corpo da requisição é obrigatório."),
             _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro inesperado.")
         };
 
