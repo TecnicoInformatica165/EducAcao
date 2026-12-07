@@ -13,12 +13,17 @@ public partial class Usuario
     {
     }
 
-    public Usuario(string nome, string email, string senha, DateOnly nascimento)
+    public Usuario(string nome, string email, string senha, DateOnly nascimento, Cargo cargo)
     {
         ValidarNome(nome);
         ValidarEmail(email);
         ValidarSenha(senha);
         ValidarNascimento(nascimento);
+
+        Nome = nome.Trim();
+        Email = email.Trim();
+        Senha = senha.Trim();
+        Cargos.Add(cargo);
     }
 
     public int Id { get; private set; }
@@ -26,8 +31,13 @@ public partial class Usuario
     public string Email { get; private set; } = string.Empty;
     public string Senha { get; private set; } = string.Empty;
     public DateOnly Nascimento { get; private set; }
+    public ICollection<Cargo> Cargos { get; } = null!;
+    
+    // Propriedades de Navegação
+    public IReadOnlyCollection<Atividade> AtividadesProvedor { get; private set; }
+    public IReadOnlyCollection<Atividade> AtividadesAdmin { get; private set; }
 
-    private void ValidarNascimento(DateOnly nascimento)
+    private static void ValidarNascimento(DateOnly nascimento)
     {
         var hoje = DateOnly.FromDateTime(DateTime.Today);
         if (nascimento > hoje)
@@ -36,56 +46,49 @@ public partial class Usuario
         var anoMinimo = hoje.Year - IdadeMaxima;
         if (nascimento.Year < anoMinimo)
             throw new CoreException($"A data de nascimento parece incorreta. O ano deve ser maior que {anoMinimo}.");
-
-        Nascimento = nascimento;
     }
 
-    private void ValidarSenha(string senha)
+    private static void ValidarSenha(string senha)
     {
         if (string.IsNullOrWhiteSpace(senha))
             throw new CoreException("A senha do usuário não pode ficar em branco ou conter apenas espaços!");
-        
+
         senha = senha.Trim();
-        
+
         if (senha.Length < TamanhoMinimoCaracteresSenha)
             throw new CoreException(
                 $"A senha do usuário deve conter no mínimo {TamanhoMinimoCaracteresSenha} caracteres!");
-        
-        Senha = senha;
     }
 
-    private void ValidarEmail(string email)
+    private static void ValidarEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new CoreException("O e-mail do usuário não pode ficar em branco ou conter apenas espaços!");
-        
+
         email = email.Trim();
-        
+
         if (!EmailRegex().IsMatch(email))
             throw new CoreException("O e-mail do usuário é inválido!");
-        
-        Email = email;
     }
 
-    private void ValidarNome(string nome)
+    private static void ValidarNome(string nome)
     {
         if (string.IsNullOrWhiteSpace(nome))
             throw new CoreException("O nome do usuário não pode ficar em branco ou conter apenas espaços!");
-        
+
         nome = nome.Trim();
-        
+
         if (nome.Length < TamanhoMinimoCaracteresNome)
             throw new CoreException(
                 $"O nome do usuário deve possuir no mínimo {TamanhoMinimoCaracteresNome} caracteres!");
-        
+
         if (!NomeRegex().IsMatch(nome))
             throw new CoreException("O nome do usuário contém caracteres inválidos!");
-        
-        Nome = nome;
     }
 
     [GeneratedRegex(@"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", RegexOptions.IgnoreCase, "pt-BR")]
     private static partial Regex EmailRegex();
+
     [GeneratedRegex(@"^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$", RegexOptions.IgnoreCase, "pt-BR")]
     private static partial Regex NomeRegex();
 }
