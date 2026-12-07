@@ -1,4 +1,4 @@
-using EducAcao.Api.Dados;
+using EducAcao.Api.Data;
 using EducAcao.Api.ExceptionHandlers;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,11 +8,11 @@ var builder = WebApplication.CreateBuilder(args);
 var stringConexao = builder.Configuration.GetConnectionString("DefaultConnection") ??
                     throw new ArgumentException(
                         "A string de conexão com o banco de dados não foi configurada corretamente.");
-builder.Services.AddDbContext<EducAcaoDbContexto>(options => { options.UseMySQL(stringConexao); });
+builder.Services.AddDbContext<EducAcaoDbContext>(options => { options.UseMySQL(stringConexao); });
 #endregion
 
 #region Global Exception Handling
-builder.Services.AddExceptionHandler<ManipuladorGlobalExcecoes>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 #endregion
 
@@ -22,6 +22,8 @@ if (!app.Environment.IsDevelopment()) app.UseHttpsRedirection();
 
 app.UseExceptionHandler();
 
+#region Routes
 app.MapGet("/", () => new { Message = "Running!" });
+#endregion
 
 app.Run();

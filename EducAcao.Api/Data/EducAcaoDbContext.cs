@@ -1,9 +1,9 @@
 using EducAcao.Core.Entidades;
 using Microsoft.EntityFrameworkCore;
 
-namespace EducAcao.Api.Dados;
+namespace EducAcao.Api.Data;
 
-public class EducAcaoDbContexto(DbContextOptions<EducAcaoDbContexto> opcoesContexto) : DbContext(opcoesContexto)
+public class EducAcaoDbContext(DbContextOptions<EducAcaoDbContext> opcoesContexto) : DbContext(opcoesContexto)
 {
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<Cargo> Cargos => Set<Cargo>();
